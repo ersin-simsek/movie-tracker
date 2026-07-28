@@ -1,6 +1,6 @@
 # MovieTracker
 
-MovieTracker is a responsive film discovery and personal watchlist web application created for the **Web Applications Programming** course.
+MovieTracker is a responsive film discovery and personal watchlist web application developed for the **Web Applications Programming** course during an **Erasmus+ study period at Rzeszów University of Technology (Politechnika Rzeszowska)**.
 
 ## Live features
 
@@ -42,9 +42,10 @@ Then visit `http://localhost:8000`.
 
 This is a front-end course project. Profiles and user data are stored only in the current browser using Local Storage. It does not collect passwords and does not use a backend database.
 
-## Project author
+## Project information
 
-Ersin Şimşek  
-Web Applications Programming Project
-
-Movie poster images are loaded from TMDB's public image CDN. This project is educational and non-commercial.
+- **Student:** Ersin Şimşek
+- **Course:** Web Applications Programming
+- **Programme:** Erasmus+
+- **Host university:** Rzeszów University of Technology
+- **Academic year:** 2025–2026
