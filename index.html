@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="MovieTracker film discovery and personal library application">
+  <title>MovieTracker — Find your next film</title>
+  <link rel="preconnect" href="https://image.tmdb.org"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="additions.css">
+</head>
+<body>
+  <div id="auth-overlay" class="auth overlay open">
+    <div class="auth-card">
+      <div class="logo"><b>M</b> MovieTracker</div><p class="kicker">YOUR CINEMA, ORGANIZED</p>
+      <h1>Welcome to your<br><em>movie universe.</em></h1>
+      <p>Create a local profile or enter instantly as a guest. No personal information is sent anywhere.</p>
+      <form id="auth-form"><input id="username" maxlength="24" placeholder="Your display name" required><button>Continue with profile</button></form>
+      <div class="auth-row"><button id="guest-login" class="ghost">Continue as guest</button><button id="demo-login" class="ghost">Open demo account</button></div>
+      <small>Front-end demonstration · Profile data is stored only in this browser.</small>
+    </div>
+  </div>
+
+  <header>
+    <button class="logo nav-link" data-view="discover"><b>M</b> MovieTracker</button>
+    <nav><button class="nav-link active" data-view="discover">Discover</button><button class="nav-link" data-view="library">My Library <i id="watchlist-count">0</i></button><button class="nav-link" data-view="stats">Statistics</button></nav>
+    <div class="header-actions"><button id="theme-toggle" title="Change theme">☀</button><button id="profile-button" class="profile"><span id="profile-avatar">G</span></button></div>
+  </header>
+
+  <main>
+    <div id="discover-page">
+      <section class="hero">
+        <div><p class="kicker">CURATED CINEMA</p><h1>Find a story worth <em>watching.</em></h1><p>Explore essential films, build your library and get recommendations shaped by your taste.</p>
+        <div class="hero-actions"><button class="primary" id="random-film">✦ Surprise me</button><button class="outline" id="add-movie">＋ Add your movie</button></div></div>
+        <div class="hero-stats"><span><b id="count-films">36</b>Films</span><span><b id="count-saved">0</b>Watchlist</span><span><b id="count-favorites">0</b>Favorites</span><span><b id="count-watched">0</b>Watched</span></div>
+      </section>
+      <section class="toolbar">
+        <label class="search">⌕ <input id="search" placeholder="Search title, director or story..."></label>
+        <div class="filters"><select id="genre"></select><select id="sort"><option value="rating">Highest rated</option><option value="newest">Newest first</option><option value="title">Title A–Z</option></select></div>
+        <div id="library-tabs" class="tabs" hidden><button class="library-tab active" data-tab="watchlist">Watchlist</button><button class="library-tab" data-tab="favorites">Favorites</button><button class="library-tab" data-tab="watched">Watched</button></div>
+      </section>
+      <section class="content">
+        <div class="section-title"><div><p class="kicker" id="collection-label">CURATED COLLECTION</p><h2 id="collection-title">Featured films</h2></div><span id="result-count"></span></div>
+        <div id="movie-grid" class="grid"></div><button id="load-more" class="load">Load more films</button>
+      </section>
+      <section class="rail-section"><div class="section-title"><div><p class="kicker">BASED ON YOUR TASTE</p><h2>Recommended for you</h2></div></div><div id="recommend-grid" class="rail grid"></div></section>
+      <section id="recent-section" class="rail-section"><div class="section-title"><div><p class="kicker">PICK UP WHERE YOU LEFT OFF</p><h2>Recently viewed</h2></div></div><div id="recent-grid" class="rail grid"></div></section>
+    </div>
+    <section id="stats-page" class="stats-page" hidden>
+      <div class="section-title"><div><p class="kicker">YOUR MOVIE HABITS</p><h2>Personal statistics</h2></div></div>
+      <div class="stat-cards"><div class="stat-card"><b id="stat-watched">0</b><span>Films watched</span></div><div class="stat-card"><b id="stat-minutes">0</b><span>Minutes watched</span></div><div class="stat-card"><b id="stat-rating">—</b><span>Average rating</span></div><div class="stat-card"><b id="stat-genre">—</b><span>Favorite genre</span></div></div>
+      <div class="chart-card"><h3>Genre activity</h3><div id="genre-chart"></div></div>
+      <div class="data-tools"><div><h3>Your data</h3><p>Export a backup, import it on another browser, or reset this profile.</p></div><button id="export-data">Export JSON</button><button id="import-data">Import JSON</button><input id="import-file" type="file" accept=".json" hidden><button id="reset-data" class="danger">Reset data</button></div>
+    </section>
+  </main>
+
+  <footer><div class="logo"><b>M</b> MovieTracker</div><p>Web Applications Programming Project · Ersin Şimşek</p><small>Movie images: TMDB. Educational and non-commercial project.</small></footer>
+
+  <div id="detail-modal" class="overlay">
+    <div class="modal movie-modal"><button class="close" data-close>×</button><div class="modal-poster"><img id="detail-poster" alt=""></div>
+      <div class="modal-body"><p id="detail-meta" class="kicker"></p><h2 id="detail-title"></h2><p id="detail-director"></p><p id="detail-plot" class="plot"></p>
+        <div class="rating-row"><span>Your rating</span><div><button class="star" data-rating="1">★</button><button class="star" data-rating="2">★</button><button class="star" data-rating="3">★</button><button class="star" data-rating="4">★</button><button class="star" data-rating="5">★</button></div></div>
+        <div class="modal-actions"><button id="detail-watchlist"></button><button id="detail-favorite"></button><button id="detail-watched"></button><a id="trailer-link" target="_blank" rel="noreferrer">▶ Trailer</a><span id="custom-actions"><button id="edit-movie">Edit</button><button id="delete-movie" class="danger">Delete</button></span></div>
+      </div>
+    </div>
+  </div>
+  <div id="movie-modal" class="overlay"><form id="movie-form" class="modal form-modal"><button type="button" class="close" data-close>×</button><p class="kicker">PERSONAL COLLECTION</p><h2 id="form-title">Add your own film</h2><div class="form-grid">
+    <label>Title<input id="movie-title" required></label><label>Year<input id="movie-year" type="number" min="1900" max="2030" required></label><label>Genre<select id="movie-genre" required></select></label><label>Runtime (minutes)<input id="movie-runtime" type="number" min="1" required></label><label>Director<input id="movie-director" required></label><label>IMDb-style score<input id="movie-score" type="number" min="0" max="10" step=".1" required></label><label class="wide">Poster URL<input id="movie-poster" type="url" required></label><label class="wide">Plot<textarea id="movie-plot" rows="4" required></textarea></label></div><button class="primary">Save film</button></form></div>
+  <div id="profile-menu" class="profile-menu"><strong id="profile-name"></strong><small>Local browser profile</small><button id="switch-profile">Switch profile</button></div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
