@@ -1,51 +1,38 @@
+[English](README.md) | [Türkçe](README.tr.md) | [Deutsch](README.de.md)
+
 # MovieTracker
 
-MovieTracker is a responsive film discovery and personal watchlist web application developed for the **Web Applications Programming** course during an **Erasmus+ study period at Rzeszów University of Technology (Politechnika Rzeszowska)**.
+[Open the live application](https://ersin-simsek.github.io/movie-tracker/)
 
-## Live features
+## Project Background
 
-- Browse a curated catalog of 36 films
-- Search by title, director or story
-- Filter by genre and sort by rating, year or title
-- Personal watchlist, favorites and watched lists
-- Five-star personal ratings
-- Personalized film recommendations
-- Recently viewed films
-- Statistics and genre chart
-- Add, edit and delete custom films (CRUD)
-- Local profiles, guest mode and demo account
-- Dark/light theme
-- Export, import and reset profile data
-- Responsive design for desktop, tablet and mobile
+MovieTracker was developed for the Web Applications Programming course during my Erasmus+ studies in Poland.
 
-## Technologies
+The project is a responsive web application that allows users to browse films, create personal watchlists, rate films and organise their viewing activity.
 
-- HTML5
-- CSS3
-- Vanilla JavaScript (ES6)
-- Browser Local Storage
-- Git and GitHub Pages
+It was designed as a front-end course project using JavaScript and browser-based local storage.
+
+## Features
+
+- Browse the built-in film catalogue. Search by title, director or synopsis, filter by genre and sort by rating, year or title.
+- Build a watchlist, mark films as watched, save favourites and give personal five-star ratings. Review recently viewed films and viewing statistics.
+- See recommendations, add or edit personal film entries and switch between light and dark themes.
+- Use guest mode, the demo profile or a local profile. Export, import or reset local profile data.
+
+## Technology and data
+
+HTML, CSS and vanilla JavaScript. GitHub Pages serves the static app. The catalogue is bundled in the client. Profiles, lists and ratings use the current browser’s Local Storage. Profiles are local identifiers. The app has no backend, server-side authentication or password collection.
 
 ## Run locally
 
-No installation is required. Download the repository and open `index.html` in a browser.
-
-For the most reliable local preview:
+Open `index.html` in a browser or start a static server from the repository directory with Python 3.
 
 ```bash
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+Then open `http://localhost:8000`.
 
-## Data and authentication
+## Media credits
 
-This is a front-end course project. Profiles and user data are stored only in the current browser using Local Storage. It does not collect passwords and does not use a backend database.
-
-## Project information
-
-- **Student:** Ersin Şimşek
-- **Course:** Web Applications Programming
-- **Programme:** Erasmus+
-- **Host university:** Rzeszów University of Technology
-- **Academic year:** 2025–2026
+Film posters are served by TMDB. Trailer links open a YouTube search. The project was created for an educational, non-commercial course.
