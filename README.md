@@ -33,6 +33,17 @@ python -m http.server 8000
 
 Then open `http://localhost:8000`.
 
+## Testing
+
+Run the syntax check and six import and rendering regression tests with Node.js 24. No additional packages are required.
+
+```bash
+node --check app.js
+node --test tests/import-and-render.test.cjs
+```
+
+[GitHub Actions CI](https://github.com/ersin-simsek/movie-tracker/actions/workflows/ci.yml) runs these checks on pushes and pull requests targeting `main`.
+
 ## Media credits
 
 Film posters are served by TMDB. Trailer links open a YouTube search. The project was created for an educational, non-commercial course.

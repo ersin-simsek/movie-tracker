@@ -33,6 +33,17 @@ python -m http.server 8000
 
 Ardından `http://localhost:8000` adresini açın.
 
+## Testler
+
+JavaScript sözdizimi kontrolünü ve altı veri içe aktarma ve görüntüleme regresyon testini Node.js 24 ile çalıştırabilirsiniz. Ek paket gerekmez.
+
+```bash
+node --check app.js
+node --test tests/import-and-render.test.cjs
+```
+
+[GitHub Actions CI](https://github.com/ersin-simsek/movie-tracker/actions/workflows/ci.yml), `main` dalına yapılan push ve pull request işlemlerinde bu kontrolleri çalıştırır.
+
 ## Görsel kaynakları
 
 Film afişleri TMDB üzerinden sunulur. Fragman bağlantıları bir YouTube araması açar. Proje, eğitim amaçlı ve ticari olmayan bir ders çalışmasıdır.

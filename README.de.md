@@ -33,6 +33,17 @@ python -m http.server 8000
 
 Anschließend `http://localhost:8000` öffnen.
 
+## Tests
+
+Mit Node.js 24 lassen sich die JavaScript-Syntaxprüfung und sechs Regressionstests für Datenimport und Darstellung ausführen. Weitere Pakete sind nicht erforderlich.
+
+```bash
+node --check app.js
+node --test tests/import-and-render.test.cjs
+```
+
+[GitHub Actions CI](https://github.com/ersin-simsek/movie-tracker/actions/workflows/ci.yml) führt diese Prüfungen bei Pushes und Pull Requests für `main` aus.
+
 ## Bildquellen
 
 Die Filmplakate werden über TMDB geladen. Die Trailer-Links öffnen eine YouTube-Suche. Die Anwendung entstand als nichtkommerzielles Studienprojekt.
