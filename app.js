@@ -42,6 +42,28 @@ const films = [
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const emptyState = () => ({watchlist:[],favorites:[],watched:[],ratings:{},recent:[],custom:[]});
+const movieFields = ["title", "year", "genre", "director", "runtime", "score", "poster", "plot"];
+const genres = [...new Set(films.map(movie => movie.genre))].sort();
+const catalogueIds = new Set(films.map(movie => movie.id));
+const cardTemplate = document.createElement("template");
+cardTemplate.innerHTML = `
+  <article class="movie-card card">
+    <div class="poster-wrap poster">
+      <img loading="lazy">
+      <span class="shade"></span>
+      <span class="score"></span>
+      <button class="heart" data-action="favorites" title="Favorite">♥</button>
+    </div>
+    <div class="card-body">
+      <p class="eyebrow"></p>
+      <h3></h3>
+      <p class="plot"></p>
+      <div class="card-actions">
+        <button class="small" data-action="watchlist"></button>
+        <button class="icon" data-action="watched" title="Mark watched">✓</button>
+      </div>
+    </div>
+  </article>`;
 let profile = localStorage.getItem("mt-current-profile") || "";
 let state = emptyState();
 let view = "discover";
@@ -49,37 +71,124 @@ let libraryTab = "watchlist";
 let limit = 12;
 let selectedId = null;
 
+function isRecord(value){
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function posterUrl(value){
+  if(typeof value !== "string") return "";
+  try {
+    const url = new URL(value);
+    if(["https:", "http:"].includes(url.protocol) && !url.username && !url.password){
+      return url.href;
+    }
+  } catch {
+    // An invalid or missing poster can be omitted when restoring local data.
+  }
+  return "";
+}
+
+function readCustomMovie(movie, strict){
+  if(!isRecord(movie) || typeof movie.id !== "string" || !/^custom-\d+$/.test(movie.id)){
+    return null;
+  }
+  if(!["title", "genre", "director", "plot"].every(field => typeof movie[field] === "string")
+      || !genres.includes(movie.genre)
+      || !Number.isInteger(movie.year) || movie.year < 1900 || movie.year > 2030
+      || !Number.isSafeInteger(movie.runtime) || movie.runtime < 1
+      || !Number.isFinite(movie.score) || movie.score < 0 || movie.score > 10){
+    return null;
+  }
+  const poster = posterUrl(movie.poster);
+  if(strict && !poster && movie.poster !== "") return null;
+  return {
+    id: movie.id, title: movie.title, year: movie.year, genre: movie.genre,
+    director: movie.director, runtime: movie.runtime, score: movie.score,
+    poster, plot: movie.plot
+  };
+}
+
+function readState(value, strict = false){
+  if(!isRecord(value)) throw new Error("Invalid MovieTracker profile");
+
+  const next = emptyState();
+  const ids = new Set(catalogueIds);
+  function accept(valid){
+    if(!valid && strict) throw new Error("Invalid MovieTracker profile");
+    return valid;
+  }
+
+  if(Object.hasOwn(value, "custom") && accept(Array.isArray(value.custom))){
+    for(const entry of value.custom){
+      const movie = readCustomMovie(entry, strict);
+      if(accept(movie && !ids.has(movie.id))){
+        ids.add(movie.id);
+        next.custom.push(movie);
+      }
+    }
+  }
+
+  for(const field of ["watchlist", "favorites", "watched", "recent"]){
+    if(Object.hasOwn(value, field) && accept(Array.isArray(value[field]))){
+      next[field] = [...new Set(value[field].filter(id => accept(ids.has(id))))];
+    }
+  }
+
+  if(Object.hasOwn(value, "ratings") && accept(isRecord(value.ratings))){
+    for(const [id, rating] of Object.entries(value.ratings)){
+      if(accept(ids.has(id) && Number.isInteger(rating) && rating >= 1 && rating <= 5)){
+        next.ratings[id] = rating;
+      }
+    }
+  }
+  return next;
+}
+
+function readImport(value){
+  if(!isRecord(value)) throw new Error("Invalid MovieTracker file");
+  const incoming = Object.hasOwn(value, "data") ? value.data : value;
+  if(!isRecord(incoming) || !Array.isArray(incoming.watchlist)){
+    throw new Error("Invalid MovieTracker file");
+  }
+  return readState(incoming, true);
+}
+
 function key(){ return `mt-profile-${profile}`; }
 function loadState(){
-  try { state = {...emptyState(), ...JSON.parse(localStorage.getItem(key()) || "{}")}; }
+  try { state = readState(JSON.parse(localStorage.getItem(key()) || "{}")); }
   catch { state = emptyState(); }
 }
-function saveState(){ localStorage.setItem(key(), JSON.stringify(state)); renderAll(); }
+function saveState(next = state){
+  localStorage.setItem(key(), JSON.stringify(next));
+  state = next;
+  renderAll();
+}
 function allFilms(){ return [...films, ...state.custom]; }
-function safe(text=""){ return String(text).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c])); }
 function notify(message){ const t=$("#toast"); t.textContent=message; t.classList.add("show"); clearTimeout(t.timer); t.timer=setTimeout(()=>t.classList.remove("show"),2200); }
 function toggle(list,id){ state[list]=state[list].includes(id)?state[list].filter(x=>x!==id):[...state[list],id]; saveState(); }
 function profileName(){ return profile==="guest"?"Guest":profile==="demo"?"Demo User":(localStorage.getItem(`mt-name-${profile}`)||"Movie Fan"); }
 
+function setPoster(image, movie){
+  if(movie.poster) image.src = movie.poster;
+  else image.removeAttribute("src");
+  image.alt = `${movie.title} poster`;
+}
+
 function card(movie){
-  const inWatch=state.watchlist.includes(movie.id), fav=state.favorites.includes(movie.id), watched=state.watched.includes(movie.id);
-  return `<article class="movie-card card" data-id="${movie.id}">
-    <div class="poster-wrap poster">
-      <img loading="lazy" src="${safe(movie.poster)}" alt="${safe(movie.title)} poster">
-      <span class="shade"></span>
-      <span class="score">★ ${movie.score}</span>
-      <button class="heart ${fav?"active":""}" data-action="favorites" title="Favorite">♥</button>
-    </div>
-    <div class="card-body">
-      <p class="eyebrow">${safe(movie.genre)} · ${movie.year}</p>
-      <h3>${safe(movie.title)}</h3>
-      <p class="plot">${safe(movie.plot)}</p>
-      <div class="card-actions">
-        <button class="small ${inWatch?"active":""}" data-action="watchlist">${inWatch?"✓ Saved":"+ Watchlist"}</button>
-        <button class="icon ${watched?"active":""}" data-action="watched" title="Mark watched">✓</button>
-      </div>
-    </div>
-  </article>`;
+  const element = cardTemplate.content.firstElementChild.cloneNode(true);
+  element.dataset.id = movie.id;
+  setPoster($("img", element), movie);
+  $(".score", element).textContent = `★ ${movie.score}`;
+  $(".eyebrow", element).textContent = `${movie.genre} · ${movie.year}`;
+  $("h3", element).textContent = movie.title;
+  $(".plot", element).textContent = movie.plot;
+  $(".heart", element).classList.toggle("active", state.favorites.includes(movie.id));
+  $(".icon", element).classList.toggle("active", state.watched.includes(movie.id));
+  const watchButton = $(".small", element);
+  const inWatch = state.watchlist.includes(movie.id);
+  watchButton.classList.toggle("active", inWatch);
+  watchButton.textContent = inWatch ? "✓ Saved" : "+ Watchlist";
+  return element;
 }
 
 function filtered(){
@@ -96,7 +205,9 @@ function filtered(){
 function renderGrid(){
   const list=filtered();
   $("#result-count").textContent=`${list.length} result${list.length===1?"":"s"}`;
-  $("#movie-grid").innerHTML=list.slice(0,limit).map(card).join("") || `<div class="empty"><span>🎬</span><h3>No films found</h3><p>Try changing your search or filters.</p></div>`;
+  const grid = $("#movie-grid");
+  if(list.length) grid.replaceChildren(...list.slice(0, limit).map(card));
+  else grid.innerHTML = '<div class="empty"><span>🎬</span><h3>No films found</h3><p>Try changing your search or filters.</p></div>';
   $("#load-more").hidden=list.length<=limit;
 }
 function renderStats(){
@@ -109,20 +220,44 @@ function renderStats(){
   $("#stat-minutes").textContent=watched.reduce((n,m)=>n+(+m.runtime||0),0);
   const ratings=Object.values(state.ratings).filter(Boolean);
   $("#stat-rating").textContent=ratings.length?(ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1):"—";
-  const counts={}; watched.forEach(m=>counts[m.genre]=(counts[m.genre]||0)+1);
-  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
-  $("#stat-genre").textContent=top?.[0]||"—";
-  $("#genre-chart").innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<div class="bar-row"><span>${safe(g)}</span><div><i style="width:${n/Math.max(...Object.values(counts))*100}%"></i></div><b>${n}</b></div>`).join("")||"<p>Mark films as watched to create your chart.</p>";
+  const counts = genreCounts(watched);
+  const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+  const top = ranked[0];
+  $("#stat-genre").textContent = top?.[0] || "—";
+  const chart = $("#genre-chart");
+  if(!top){
+    chart.innerHTML = "<p>Mark films as watched to create your chart.</p>";
+    return;
+  }
+  chart.replaceChildren(...ranked.map(([genre, count]) => {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const label = document.createElement("span");
+    label.textContent = genre;
+    const track = document.createElement("div");
+    const bar = document.createElement("i");
+    bar.style.width = `${count / top[1] * 100}%`;
+    track.append(bar);
+    const total = document.createElement("b");
+    total.textContent = count;
+    row.append(label, track, total);
+    return row;
+  }));
+}
+function genreCounts(movies){
+  const counts = new Map();
+  for(const {genre} of movies) counts.set(genre, (counts.get(genre) || 0) + 1);
+  return counts;
 }
 function renderRecommendations(){
   const chosen=allFilms().filter(m=>state.favorites.includes(m.id)||state.watched.includes(m.id));
-  const counts={}; chosen.forEach(m=>counts[m.genre]=(counts[m.genre]||0)+1);
-  let picks=allFilms().filter(m=>!state.watched.includes(m.id)&&!state.watchlist.includes(m.id));
-  picks.sort((a,b)=>(counts[b.genre]||0)-(counts[a.genre]||0)||b.score-a.score);
-  $("#recommend-grid").innerHTML=picks.slice(0,4).map(card).join("");
+  const counts = genreCounts(chosen);
+  const picks=allFilms().filter(m=>!state.watched.includes(m.id)&&!state.watchlist.includes(m.id));
+  picks.sort((a,b)=>(counts.get(b.genre)||0)-(counts.get(a.genre)||0)||b.score-a.score);
+  $("#recommend-grid").replaceChildren(...picks.slice(0,4).map(card));
   const recent=state.recent.map(id=>allFilms().find(m=>m.id===id)).filter(Boolean);
   $("#recent-section").hidden=!recent.length;
-  $("#recent-grid").innerHTML=recent.slice(0,4).map(card).join("");
+  $("#recent-grid").replaceChildren(...recent.slice(0,4).map(card));
 }
 function renderAll(){
   $("#profile-name").textContent=profileName();
@@ -136,7 +271,7 @@ function openMovie(id){
   selectedId=id;
   state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,8);
   localStorage.setItem(key(),JSON.stringify(state));
-  $("#detail-poster").src=m.poster; $("#detail-poster").alt=`${m.title} poster`;
+  setPoster($("#detail-poster"), m);
   $("#detail-title").textContent=m.title;
   $("#detail-meta").textContent=`${m.year} · ${m.genre} · ${m.runtime} min · ★ ${m.score}`;
   $("#detail-director").textContent=`Directed by ${m.director}`;
@@ -218,7 +353,7 @@ $("#add-movie").onclick=()=>{selectedId=null;$("#movie-form").reset();$("#form-t
 $("#edit-movie").onclick=()=>{
   const m=state.custom.find(x=>x.id===selectedId); if(!m)return;
   $("#form-title").textContent="Edit film";
-  for(const field of ["title","year","genre","director","runtime","score","poster","plot"]) $("#movie-"+field).value=m[field];
+  for(const field of movieFields) $("#movie-"+field).value=m[field];
   $("#detail-modal").classList.remove("open"); $("#movie-modal").classList.add("open");
 };
 $("#delete-movie").onclick=()=>{
@@ -229,12 +364,26 @@ $("#delete-movie").onclick=()=>{
 };
 $("#movie-form").addEventListener("submit",e=>{
   e.preventDefault();
-  const data={};
-  for(const field of ["title","year","genre","director","runtime","score","poster","plot"]) data[field]=$("#movie-"+field).value.trim();
-  data.year=+data.year; data.runtime=+data.runtime; data.score=+data.score;
-  if(selectedId?.startsWith("custom-")){
-    data.id=selectedId; state.custom=state.custom.map(m=>m.id===selectedId?data:m);
-  } else { data.id=`custom-${Date.now()}`; state.custom.push(data); }
+  const existing = state.custom.find(movie => movie.id === selectedId);
+  let timestamp = Date.now();
+  if(!existing){
+    const used = new Set(state.custom.map(movie => movie.id));
+    while(used.has(`custom-${timestamp}`)) timestamp++;
+  }
+  const input = {id: existing?.id ?? `custom-${timestamp}`};
+  for(const field of movieFields) input[field]=$("#movie-"+field).value.trim();
+  input.year=+input.year; input.runtime=+input.runtime; input.score=+input.score;
+  if(!posterUrl(input.poster)){
+    notify("Use an HTTP or HTTPS poster URL without credentials.");
+    return;
+  }
+  const data = readCustomMovie(input, true);
+  if(!data){
+    notify("Check the film details and try again.");
+    return;
+  }
+  if(existing) state.custom=state.custom.map(m=>m.id===existing.id?data:m);
+  else state.custom.push(data);
   saveState(); closeOverlays(); notify("Film saved.");
 });
 
@@ -248,9 +397,8 @@ $("#import-file").onchange=e=>{
   const reader=new FileReader();
   reader.onload=()=>{
     try{
-      const parsed=JSON.parse(reader.result); const incoming=parsed.data||parsed;
-      if(!Array.isArray(incoming.watchlist))throw new Error();
-      state={...emptyState(),...incoming}; saveState(); notify("Data imported successfully.");
+      saveState(readImport(JSON.parse(reader.result)));
+      notify("Data imported successfully.");
     }catch{notify("This is not a valid MovieTracker file.");}
   }; reader.readAsText(file); e.target.value="";
 };
@@ -258,8 +406,7 @@ $("#reset-data").onclick=()=>{if(confirm("Reset all data for this profile?")){st
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOverlays();});
 
 document.documentElement.dataset.theme=localStorage.getItem("mt-theme")||"dark";
-const genres=[...new Set(films.map(m=>m.genre))].sort();
-$("#genre").innerHTML='<option value="">All genres</option>'+genres.map(g=>`<option>${g}</option>`).join("");
-$("#movie-genre").innerHTML=genres.map(g=>`<option>${g}</option>`).join("");
+$("#genre").replaceChildren(new Option("All genres", ""), ...genres.map(genre => new Option(genre, genre)));
+$("#movie-genre").replaceChildren(...genres.map(genre => new Option(genre, genre)));
 if(profile){loadState();$("#auth-overlay").classList.remove("open");}
 renderAll();
