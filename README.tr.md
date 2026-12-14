@@ -2,30 +2,24 @@
 
 # MovieTracker
 
-[Canlı uygulamayı aç](https://ersin-simsek.github.io/movie-tracker/)
+MovieTracker'ı Polonya'daki Erasmus+ eğitimim sırasında aldığım web uygulamaları programlama dersi kapsamında geliştirdim.
 
-## Projenin çıkış noktası
+Amacım, kullanıcıların filmleri inceleyebileceği, izlemek istedikleri filmleri bir listeye ekleyebileceği ve izledikleri filmleri puanlayabileceği bir web uygulaması oluşturmaktı. Projeyi HTML, CSS ve JavaScript kullanarak hazırladım. Kullanıcıların listeleri ve tercihleri tarayıcıda saklanıyor. Uygulama farklı ekran boyutlarına uyum sağlıyor.
 
-MovieTracker, Polonya'daki Erasmus+ eğitimim sırasında web uygulamaları programlama dersi kapsamında geliştirdiğim bir projedir.
+**[Canlı demoyu aç](https://ersin-simsek.github.io/movie-tracker/)** · HTML · CSS · JavaScript
 
-Kullanıcıların filmleri inceleyebildiği, kişisel izleme listeleri oluşturabildiği, filmleri puanlayabildiği ve izleme geçmişlerini düzenleyebildiği responsive bir web uygulamasıdır.
+## Uygulama ne yapıyor?
 
-Proje, JavaScript ve tarayıcı tabanlı yerel veri depolama kullanılarak geliştirilmiş bir ön yüz uygulamasıdır.
+- Hazır film kataloğunu inceleme; ada, yönetmene veya konuya göre arama, türe göre filtreleme ve puan, yıl ya da ada göre sıralama.
+- İzleme listesi oluşturma, filmleri izlendi olarak işaretleme, favorileri kaydetme ve beş yıldız üzerinden puanlama; son görüntülenen filmleri ve basit izleme istatistiklerini görme.
+- Önerileri görme, kendi film kayıtlarınızı ekleyip düzenleme ve açık/koyu tema arasında geçiş.
+- Misafir modunu, demo profilini veya yerel bir profili kullanma; yerel profil verilerini dışa aktarma, içe aktarma veya sıfırlama.
 
-## Özellikler
+Profiller yalnızca bu tarayıcıdaki yerel adlardır. Arka uç, sunucu hesabı veya parola toplama yoktur; listeler ve puanlar tarayıcının yerel depolama alanında kalır.
 
-- Hazır film kataloğunu inceleyin. Film adı, yönetmen veya konuya göre arayın, türe göre filtreleyin ve puan, yıl veya ada göre sıralayın.
-- İzleme listesi oluşturun, filmleri izlendi olarak işaretleyin, favorilerinizi kaydedin ve beş yıldız üzerinden puan verin. Son görüntülenen filmlere ve izleme istatistiklerine bakın.
-- Film önerilerini inceleyin, kendi film kayıtlarınızı ekleyip düzenleyin ve açık veya koyu temaya geçin.
-- Misafir modunu, demo profili veya yerel profili kullanın. Profil verilerini dışa aktarın, içe aktarın veya sıfırlayın.
+## Yerelde çalıştırma
 
-## Teknoloji ve veriler
-
-HTML, CSS ve yalın JavaScript. GitHub Pages statik uygulamayı sunar. Film kataloğu istemciyle birlikte gelir. Profiller, listeler ve puanlar mevcut tarayıcının Local Storage alanında saklanır. Profiller yerel tanımlayıcılardır. Uygulamada arka uç, sunucu tarafında kimlik doğrulama ve parola toplama yoktur.
-
-## Yerel çalıştırma
-
-Tarayıcıda `index.html` dosyasını açın veya depo dizininde Python 3 ile statik bir sunucu başlatın.
+`index.html` dosyasını tarayıcıda açın veya depo dizininde Python 3 ile statik bir sunucu başlatın:
 
 ```bash
 python -m http.server 8000
@@ -35,15 +29,15 @@ Ardından `http://localhost:8000` adresini açın.
 
 ## Testler
 
-JavaScript sözdizimi kontrolünü ve altı veri içe aktarma ve görüntüleme regresyon testini Node.js 24 ile çalıştırabilirsiniz. Ek paket gerekmez.
+Node.js 24 ile, ek paket gerekmeden:
 
 ```bash
 node --check app.js
 node --test tests/import-and-render.test.cjs
 ```
 
-[GitHub Actions CI](https://github.com/ersin-simsek/movie-tracker/actions/workflows/ci.yml), `main` dalına yapılan push ve pull request işlemlerinde bu kontrolleri çalıştırır.
+Bu kontroller sözdizimini ve altı içe aktarma/görüntüleme regresyon testini kapsar. İçe aktarılan veriler kullanılmadan önce doğrulanır ve film metinleri HTML dizgileri yerine DOM özellikleri üzerinden görüntülenir. [GitHub Actions CI](https://github.com/ersin-simsek/movie-tracker/actions/workflows/ci.yml) aynı kontrolleri `main` dalına yapılan push ve pull request işlemlerinde çalıştırır.
 
 ## Görsel kaynakları
 
-Film afişleri TMDB üzerinden sunulur. Fragman bağlantıları bir YouTube araması açar. Proje, eğitim amaçlı ve ticari olmayan bir ders çalışmasıdır.
+Film afişleri TMDB üzerinden sunulur; fragman bağlantıları bir YouTube araması açar. Bu, eğitim amaçlı ve ticari olmayan bir ders projesidir.

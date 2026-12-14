@@ -2,30 +2,24 @@
 
 # MovieTracker
 
-[Open the live application](https://ersin-simsek.github.io/movie-tracker/)
+I developed MovieTracker for a web application programming course during my Erasmus+ studies in Poland.
 
-## Project Background
+My aim was to create a web application where users could explore films, build watchlists and rate the films they had watched. I developed the project using HTML, CSS and JavaScript. User lists and preferences are stored locally in the browser, and the application adapts to different screen sizes.
 
-MovieTracker was developed for the Web Applications Programming course during my Erasmus+ studies in Poland.
+**[Open the live demo](https://ersin-simsek.github.io/movie-tracker/)** · HTML · CSS · JavaScript
 
-The project is a responsive web application that allows users to browse films, create personal watchlists, rate films and organise their viewing activity.
+## What it does
 
-It was designed as a front-end course project using JavaScript and browser-based local storage.
+- Browse the built-in film catalogue; search by title, director or synopsis, filter by genre and sort by rating, year or title.
+- Build a watchlist, mark films as watched, save favourites and give five-star ratings; see recently viewed films and simple viewing statistics.
+- Get recommendations, add or edit your own film entries and switch between light and dark themes.
+- Use guest mode, the demo profile or a local profile, and export, import or reset the local profile data.
 
-## Features
+Profiles are just local names in this browser. There is no backend, no server account and no password collection; lists and ratings stay in the browser's local storage.
 
-- Browse the built-in film catalogue. Search by title, director or synopsis, filter by genre and sort by rating, year or title.
-- Build a watchlist, mark films as watched, save favourites and give personal five-star ratings. Review recently viewed films and viewing statistics.
-- See recommendations, add or edit personal film entries and switch between light and dark themes.
-- Use guest mode, the demo profile or a local profile. Export, import or reset local profile data.
+## Running it locally
 
-## Technology and data
-
-HTML, CSS and vanilla JavaScript. GitHub Pages serves the static app. The catalogue is bundled in the client. Profiles, lists and ratings use the current browser’s Local Storage. Profiles are local identifiers. The app has no backend, server-side authentication or password collection.
-
-## Run locally
-
-Open `index.html` in a browser or start a static server from the repository directory with Python 3.
+Open `index.html` in a browser, or start a static server from the repository directory with Python 3:
 
 ```bash
 python -m http.server 8000
@@ -35,15 +29,15 @@ Then open `http://localhost:8000`.
 
 ## Testing
 
-Run the syntax check and six import and rendering regression tests with Node.js 24. No additional packages are required.
+With Node.js 24, no extra packages needed:
 
 ```bash
 node --check app.js
 node --test tests/import-and-render.test.cjs
 ```
 
-[GitHub Actions CI](https://github.com/ersin-simsek/movie-tracker/actions/workflows/ci.yml) runs these checks on pushes and pull requests targeting `main`.
+These checks cover the syntax and six import/rendering regression tests. Imported data is validated before use, and film text is rendered through DOM properties rather than HTML strings. [GitHub Actions CI](https://github.com/ersin-simsek/movie-tracker/actions/workflows/ci.yml) runs the same checks on pushes and pull requests to `main`.
 
 ## Media credits
 
-Film posters are served by TMDB. Trailer links open a YouTube search. The project was created for an educational, non-commercial course.
+Film posters are served by TMDB and trailer links open a YouTube search. This is an educational, non-commercial course project.
