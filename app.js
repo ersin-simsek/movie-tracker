@@ -159,13 +159,27 @@ function loadState(){
   catch { state = emptyState(); }
 }
 function saveState(next = state){
-  localStorage.setItem(key(), JSON.stringify(next));
+  try {
+    localStorage.setItem(key(), JSON.stringify(next));
+  } catch {
+    loadState();
+    renderAll();
+    notify("Could not save changes. Check browser storage and try again.");
+    return false;
+  }
   state = next;
   renderAll();
+  return true;
 }
 function allFilms(){ return [...films, ...state.custom]; }
 function notify(message){ const t=$("#toast"); t.textContent=message; t.classList.add("show"); clearTimeout(t.timer); t.timer=setTimeout(()=>t.classList.remove("show"),2200); }
-function toggle(list,id){ state[list]=state[list].includes(id)?state[list].filter(x=>x!==id):[...state[list],id]; saveState(); }
+function toggle(list, id){
+  const items = state[list];
+  const updated = items.includes(id)
+    ? items.filter(item => item !== id)
+    : [...items, id];
+  return saveState({ ...state, [list]: updated });
+}
 function profileName(){ return profile==="guest"?"Guest":profile==="demo"?"Demo User":(localStorage.getItem(`mt-name-${profile}`)||"Movie Fan"); }
 
 function setPoster(image, movie){
@@ -347,7 +361,14 @@ document.addEventListener("click",e=>{
 $("#detail-watchlist").onclick=()=>{toggle("watchlist",selectedId);openMovie(selectedId);};
 $("#detail-favorite").onclick=()=>{toggle("favorites",selectedId);openMovie(selectedId);};
 $("#detail-watched").onclick=()=>{toggle("watched",selectedId);openMovie(selectedId);};
-$$(".star").forEach(s=>s.onclick=()=>{state.ratings[selectedId]=+s.dataset.rating;saveState();openMovie(selectedId);notify("Your rating was saved.");});
+$$(".star").forEach(star => {
+  star.onclick = () => {
+    state.ratings[selectedId] = Number(star.dataset.rating);
+    if (!saveState()) return;
+    openMovie(selectedId);
+    notify("Your rating was saved.");
+  };
+});
 
 $("#add-movie").onclick=()=>{selectedId=null;$("#movie-form").reset();$("#form-title").textContent="Add your own film";$("#movie-modal").classList.add("open");};
 $("#edit-movie").onclick=()=>{
@@ -360,7 +381,9 @@ $("#delete-movie").onclick=()=>{
   if(!confirm("Delete this custom film?"))return;
   state.custom=state.custom.filter(m=>m.id!==selectedId);
   ["watchlist","favorites","watched","recent"].forEach(k=>state[k]=state[k].filter(x=>x!==selectedId));
-  delete state.ratings[selectedId]; saveState(); closeOverlays(); notify("Film deleted.");
+  delete state.ratings[selectedId]; if (!saveState()) return;
+  closeOverlays();
+  notify("Film deleted.");
 };
 $("#movie-form").addEventListener("submit",e=>{
   e.preventDefault();
@@ -384,7 +407,9 @@ $("#movie-form").addEventListener("submit",e=>{
   }
   if(existing) state.custom=state.custom.map(m=>m.id===existing.id?data:m);
   else state.custom.push(data);
-  saveState(); closeOverlays(); notify("Film saved.");
+  if (!saveState()) return;
+  closeOverlays();
+  notify("Film saved.");
 });
 
 $("#export-data").onclick=()=>{
@@ -397,12 +422,12 @@ $("#import-file").onchange=e=>{
   const reader=new FileReader();
   reader.onload=()=>{
     try{
-      saveState(readImport(JSON.parse(reader.result)));
+      if (!saveState(readImport(JSON.parse(reader.result)))) return;
       notify("Data imported successfully.");
     }catch{notify("This is not a valid MovieTracker file.");}
   }; reader.readAsText(file); e.target.value="";
 };
-$("#reset-data").onclick=()=>{if(confirm("Reset all data for this profile?")){state=emptyState();saveState();notify("Profile data reset.");}};
+$("#reset-data").onclick=()=>{if(confirm("Reset all data for this profile?")){state=emptyState();if (!saveState()) return;notify("Profile data reset.");}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOverlays();});
 
 document.documentElement.dataset.theme=localStorage.getItem("mt-theme")||"dark";
