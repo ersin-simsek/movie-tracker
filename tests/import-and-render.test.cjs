@@ -179,3 +179,14 @@ test("renders profile film text, score and identifiers through DOM properties", 
   assert.equal(card.querySelector("img").alt, customFilm.title + " poster");
   assert.equal(card.querySelector(".small").textContent, "✓ Saved");
 });
+
+test("a failed storage write keeps the last saved profile and reports the failure", () => {
+  const app = runApp(backup().data);
+  const previous = app.saved();
+  app.evaluate('localStorage.setItem = () => { throw new Error("Storage full"); }');
+  app.evaluate('toggle("favorites", "film-1")');
+  assert.deepEqual(app.saved(), previous);
+  assert.equal(app.evaluate('state.favorites.includes("film-1")'), true);
+  app.importFile(backup());
+  assert.match(app.get("#toast").textContent, /Could not save/);
+});
